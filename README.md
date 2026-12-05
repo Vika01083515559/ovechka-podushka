@@ -1,4 +1,4 @@
-# Овечка из букле и фетра — страница мастер-класса и выкройки A4 (`v1.1.1`)
+# Овечка из букле и фетра — страница мастер-класса и выкройки A4 (`v1.1.2`)
 
 **Онлайн-страница (GitHub Pages):** https://alena-csv.github.io/ovechka-podushka/
 
@@ -18,10 +18,10 @@
 - `index.html` — основная страница статьи (SEO, Open Graph / Pinterest Rich Pins, заготовки галереи отшивов и блока «Другие мастер-классы» в подвале);
 - `styles.css` — адаптивный дизайн (таблица идей тканей на ПК / карточки на смартфоне, переключатель языков в шапке и чистая печать);
 - `i18n.js` — полные переводы интерфейса, материалов, шагов, таблицы тканей/глазок и FAQ на 4 языка (RU / EN / DE / ES);
-- `app.js` — определение языка (`?lang=` → `localStorage` → `navigator.language` → `en`), переключатель 4 размеров, визуальное сравнение масштаба, SVG-превью деталей и сохранение прогресса (`APP_VERSION = '1.1.1'`);
+- `app.js` — определение языка (`?lang=` → `localStorage` → `navigator.language` → `en`), переключатель 4 размеров, визуальное сравнение масштаба, SVG-превью деталей и сохранение прогресса (`APP_VERSION = '1.1.2'`);
 - `assets/sheep-hero.jpg`, `assets/sheep-flatlay.jpg`, `assets/sheep-pin.jpg` — фото готовой овечки, раскладки и исходного пина;
 - `assets/patterns/ovechka-{XS-8cm,S-18cm,M-34cm,L-46cm}-A4.pdf` — 4 векторных PDF-выкройки A4 (масштаб 1:1);
-- `pins/sheep-ornament-pin-en.png` — готовый вертикальный пин для Pinterest (1000×1500 px, 2:3, EN, ёлочная игрушка XS 8 см);
+- `pins/sheep-ornament-pin-en-v2.png`, `pins/sheep-ornament-pin-ru.png` — готовые вертикальные пины для Pinterest (1000×1500 px, 2:3, Playfair Display + Nunito, EN и RU);
 - `scripts/generate_patterns.py` — скрипт генерации всех 4 PDF-выкроек A4;
 - `.nojekyll` / `.gitignore` — настройки GitHub Pages и Git.
 
