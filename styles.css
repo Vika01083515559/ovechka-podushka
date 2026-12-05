@@ -1,7 +1,7 @@
 /* ==========================================================================
    Овечка из букле и фетра (4 размера: 8, 18, 34 и 46 см)
    Дизайн-система страницы мастер-класса и выкроек A4
-   Версия: v1.0.0
+   Версия: v1.1.0
    ========================================================================== */
 
 :root {
@@ -172,15 +172,16 @@ a:hover {
 .header-nav {
   display: flex;
   align-items: center;
-  gap: 22px;
+  gap: 16px;
 }
 
 .nav-link {
-  font-size: 14px;
+  font-size: 13.5px;
   font-weight: 700;
   color: var(--ink-secondary);
   padding: 6px 2px;
   position: relative;
+  white-space: nowrap;
 }
 
 .nav-link:hover {
@@ -1189,8 +1190,252 @@ a:hover {
 }
 
 /* ==========================================================================
-   Подвал
+   Переключатель языка в шапке (RU | EN | DE | ES)
    ========================================================================== */
+
+.header-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.lang-switcher {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  gap: 2px;
+}
+
+.lang-btn {
+  border: none;
+  background: transparent;
+  color: var(--ink-secondary);
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  padding: 4px 8px;
+  border-radius: var(--radius-pill);
+  line-height: 1.2;
+  transition: background-color 0.16s ease, color 0.16s ease;
+}
+
+.lang-btn:hover {
+  color: var(--accent-rose-hover);
+  background: var(--bg-rose-soft);
+}
+
+.lang-btn.is-active {
+  background: var(--accent-rose);
+  color: #ffffff;
+}
+
+/* ==========================================================================
+   Идеи тканей и глазок по размерам (таблица на ПК / карточки на телефоне)
+   ========================================================================== */
+
+.ideas-table-wrap {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow-card);
+  margin-bottom: 18px;
+}
+
+.ideas-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14.8px;
+}
+
+.ideas-table thead th {
+  text-align: left;
+  padding: 14px 18px;
+  background: var(--bg-tint);
+  font-size: 12px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--ink-secondary);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.ideas-table tbody td {
+  padding: 15px 18px;
+  vertical-align: top;
+  border-bottom: 1px solid var(--border-subtle);
+  color: var(--ink-secondary);
+  line-height: 1.55;
+}
+
+.ideas-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.ideas-table tbody tr {
+  transition: background-color 0.15s ease;
+}
+
+.ideas-table tbody tr:hover {
+  background: rgba(253, 241, 244, 0.45);
+}
+
+.ideas-size-cell {
+  white-space: nowrap;
+  width: 22%;
+}
+
+.ideas-size-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-rose-soft);
+  border: 1px solid var(--accent-rose-line);
+  font-weight: 800;
+  font-size: 13px;
+  color: var(--accent-rose-hover);
+  margin-bottom: 4px;
+}
+
+.ideas-size-purpose {
+  display: block;
+  font-size: 12.8px;
+  font-weight: 700;
+  color: var(--ink-primary);
+  white-space: normal;
+}
+
+.master-tip-box {
+  background: var(--bg-warm-soft);
+  border: 1px solid rgba(180, 132, 74, 0.3);
+  border-left: 4px solid var(--accent-gold);
+  border-radius: var(--radius-md);
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.master-tip-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--ink-primary);
+}
+
+.master-tip-text {
+  margin: 0;
+  font-size: 14.8px;
+  color: var(--ink-secondary);
+  line-height: 1.62;
+}
+
+/* Галерея живых фото отшивов (активируется после раскомментирования в HTML) */
+.makes-gallery-wrap {
+  margin-top: 24px;
+}
+
+.makes-gallery-title {
+  margin: 0 0 12px;
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--ink-primary);
+}
+
+.makes-gallery {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.makes-card {
+  margin: 0;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 10px;
+  box-shadow: var(--shadow-card);
+}
+
+.makes-card img {
+  width: 100%;
+  border-radius: 10px;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+
+.makes-card figcaption {
+  padding: 9px 4px 2px;
+  font-size: 13px;
+  color: var(--ink-secondary);
+  line-height: 1.4;
+}
+
+/* ==========================================================================
+   Подвал + заготовка блока «Другие мастер-классы»
+   ========================================================================== */
+
+.more-patterns {
+  margin-bottom: 24px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.more-patterns-title {
+  margin: 0 0 12px;
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--ink-primary);
+}
+
+.more-patterns-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.more-pattern-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  background: var(--bg-page);
+  border: 1px solid var(--border-subtle);
+  transition: border-color 0.18s ease, transform 0.16s ease;
+}
+
+.more-pattern-card:hover {
+  border-color: var(--accent-rose);
+  transform: translateY(-2px);
+}
+
+.more-pattern-tag {
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--accent-rose-hover);
+}
+
+.more-pattern-name {
+  font-weight: 800;
+  font-size: 15px;
+  color: var(--ink-primary);
+}
+
+.more-pattern-desc {
+  font-size: 13px;
+  color: var(--ink-secondary);
+}
 
 .site-footer {
   padding: 30px 0 42px;
@@ -1230,6 +1475,12 @@ a:hover {
    Адаптивность (смартфоны и планшеты)
    ========================================================================== */
 
+@media (max-width: 960px) {
+  .header-nav {
+    display: none;
+  }
+}
+
 @media (max-width: 900px) {
   .hero-grid,
   .size-detail-panel,
@@ -1243,12 +1494,69 @@ a:hover {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .tips-grid {
+  .tips-grid,
+  .makes-gallery,
+  .more-patterns-grid {
     grid-template-columns: 1fr;
   }
+}
 
-  .header-nav {
+@media (max-width: 760px) {
+  /* Превращаем таблицу идей тканей и глазок в аккуратные карточки на мобильных */
+  .ideas-table-wrap {
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    overflow: visible;
+  }
+
+  .ideas-table,
+  .ideas-table tbody,
+  .ideas-table tr,
+  .ideas-table td {
+    display: block;
+    width: 100%;
+  }
+
+  .ideas-table thead {
     display: none;
+  }
+
+  .ideas-table tbody {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .ideas-table tbody tr {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    padding: 14px 16px;
+    box-shadow: var(--shadow-card);
+  }
+
+  .ideas-table tbody td {
+    padding: 6px 0;
+    border-bottom: none;
+  }
+
+  .ideas-size-cell {
+    width: 100%;
+    padding-bottom: 8px;
+    margin-bottom: 6px;
+    border-bottom: 1px solid var(--border-subtle) !important;
+  }
+
+  .ideas-table tbody td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--ink-muted);
+    margin-bottom: 2px;
   }
 }
 
@@ -1288,8 +1596,14 @@ a:hover {
     align-self: flex-start;
   }
 
-  .brand-sub {
+  .brand-sub,
+  .header-progress {
     display: none;
+  }
+
+  .lang-btn {
+    padding: 4px 6.5px;
+    font-size: 11px;
   }
 }
 
@@ -1319,7 +1633,9 @@ a:hover {
   .step-card,
   .size-detail-panel,
   .pattern-board,
-  .checklist-card {
+  .checklist-card,
+  .ideas-table-wrap,
+  .master-tip-box {
     box-shadow: none;
     break-inside: avoid;
   }

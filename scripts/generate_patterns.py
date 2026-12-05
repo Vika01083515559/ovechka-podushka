@@ -215,8 +215,8 @@ SIZES = [
         "title": "XS · 8 см (игольница / ёлочная игрушка)",
         "height_cm": 8.0,
         "width_cm": 7.6,
-        "seam_mm": 4.0,
-        "footer_seam": "Фетр: по пунктиру (0 мм) · Плюш: по сплошной (+4 мм)",
+        "seam_mm": 5.0,
+        "footer_seam": "Фетр: по пунктиру (0 мм) · Ткань: по сплошной (+5 мм)",
         "body_tiles": (1, 1),
     },
     {
@@ -226,7 +226,7 @@ SIZES = [
         "height_cm": 18.0,
         "width_cm": 17.2,
         "seam_mm": 7.0,
-        "footer_seam": "Припуск туловища: 7 мм (включён в сплошную линию)",
+        "footer_seam": "Припуски туловища: 7 мм (включены в сплошную линию)",
         "body_tiles": (1, 1),
     },
     {
@@ -236,7 +236,7 @@ SIZES = [
         "height_cm": 34.0,
         "width_cm": 32.5,
         "seam_mm": 10.0,
-        "footer_seam": "Припуск туловища: 10 мм (включён в сплошную линию)",
+        "footer_seam": "Припуски туловища: 10 мм (включены в сплошную линию)",
         "body_tiles": (2, 2),
     },
     {
@@ -246,7 +246,7 @@ SIZES = [
         "height_cm": 46.0,
         "width_cm": 44.0,
         "seam_mm": 10.0,
-        "footer_seam": "Припуск туловища: 10 мм (включён в сплошную линию)",
+        "footer_seam": "Припуски туловища: 10 мм (включены в сплошную линию)",
         "body_tiles": (3, 2),
     },
 ]
@@ -280,7 +280,7 @@ def draw_page_header(c, cfg, page_num, total_pages, sheet_label):
 
     c.setFont("DejaVu", 7.4)
     c.drawString(MARGIN, 6.2 * mm, f"{cfg['footer_seam']}  |  Печать 100% (A4, без масштабирования)")
-    c.drawRightString(PAGE_W - MARGIN, 6.2 * mm, "v1.0.0 · Уютная мастерская")
+    c.drawRightString(PAGE_W - MARGIN, 6.2 * mm, "v1.1.0 · Уютная мастерская")
     c.restoreState()
 
 
@@ -637,7 +637,7 @@ def generate_pdf(cfg):
         c.setFillColor(COL_MUTED)
         c.drawCentredString(bx, by - 41 * mm, "2 дет. · 8 × 7,6 см")
         c.drawCentredString(bx, by - 45.5 * mm, "Пунктир: фетр (0 мм)")
-        c.drawCentredString(bx, by - 49.5 * mm, "Сплошная: плюш (+4 мм)")
+        c.drawCentredString(bx, by - 49.5 * mm, "Сплошная: ткань (+5 мм)")
 
         c.setStrokeColor(COL_ACCENT)
         c.setLineWidth(1.0)

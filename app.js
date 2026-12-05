@@ -1,13 +1,15 @@
 /* ==========================================================================
    Овечка из букле и фетра — интерактивная логика страницы мастер-класса
-   Версия: v1.0.0
+   Мультиязычность (RU / EN / DE / ES), калькулятор 4 размеров и сохранение прогресса
+   Версия: v1.1.0
    ========================================================================== */
 
 (() => {
   'use strict';
 
-  const APP_VERSION = '1.0.0';
+  const APP_VERSION = '1.1.0';
   const STORAGE_KEY = 'ovechka_podushka_state_v1';
+  const SUPPORTED_LANGS = ['ru', 'en', 'de', 'es'];
 
   // Точные канонические SVG-пути (синхронизированы с PDF-выкройками из scripts/generate_patterns.py)
   const PATHS = {
@@ -19,189 +21,145 @@
     bowTails: 'M 16.00 10.54 L 19.15 11.21 L 27.25 19.94 L 23.88 19.05 L 22.07 23.64 L 16.00 15.46 L 9.93 23.64 L 8.12 19.05 L 4.75 19.94 L 12.85 11.21 Z',
   };
 
-  // Конфигурация 4 размеров
-  const SIZES = {
-    XS: {
-      id: 'XS',
-      heightCm: 8,
-      widthCm: 7.6,
-      title: 'Размер XS — 8 см (игольница, ёлочная игрушка или брелок)',
-      subtitle: 'Уютная миниатюра на ладонь: шьётся полностью вручную за один вечер из остатков мягкого фетра или тонкого плюша.',
-      seamText: '0 мм (фетр) / 4 мм (плюш)',
-      sheetsText: '1 лист A4 (без склейки)',
-      tiling: { cols: 1, rows: 1, label: 'Всё на 1 листе A4 — склейка не нужна' },
-      timeText: '30–45 минут · вручную',
-      pdfUrl: 'assets/patterns/ovechka-XS-8cm-A4.pdf',
-      pdfLabel: 'Скачать выкройку XS · 8 см (PDF, 1 стр. A4)',
-      specialTipTitle: 'Два классных варианта для 8 см:',
-      specialTipText: 'Для ёлочной игрушки или брелока вшейте в верхний «кудряш» макушки петельку из тонкой ленты или шнура (12 см). Для игольницы набейте овечку максимально плотно, а в ножки насыпьте 1 ч. л. риса или стеклянного гранулята, чтобы она уверенно стояла на рабочем столе.',
-      materials: [
-        { id: 'mat-body', name: 'Молочный мягкий фетр 1–1,2 мм (или тонкий плюш / мелкое букле)', amount: 'Отрез 18 × 12 см (2 детали туловища)' },
-        { id: 'mat-gray-felt', name: 'Серый фетр (1–1,2 мм) для мордочки, подложки глаз и ушек', amount: 'Отрез 10 × 8 см' },
-        { id: 'mat-bw-felt', name: 'Белый и чёрный фетр для глаз', amount: 'Обрезки по 5 × 5 см' },
-        { id: 'mat-bow', name: 'Розовый фетр (или атласная/репсовая лента шириной 1 см)', amount: 'Отрез 10 × 5 см (или лента 15 см)' },
-        { id: 'mat-fill', name: 'Наполнитель (холлофайбер / синтепух)', amount: '10–15 г (+ 1 ч. л. риса для устойчивой игольницы)' },
-        { id: 'mat-extra', name: 'Нитки мулине (молочный, белый, тёмно-серый) + петелька на ёлку', amount: 'Шнур или тонкая лента 12 см (по желанию)' },
-      ],
-      bowRect: '5,9 × 2,6 см (или фетр по шаблону 2,2 × 1,1 см)',
-    },
-    S: {
-      id: 'S',
-      heightCm: 18,
-      widthCm: 17.2,
-      title: 'Размер S — 18 см (мини-игрушка / детская обнимашка)',
-      subtitle: 'Удобный формат в подарок малышу или в детскую коляску. Главное удобство: туловище целиком умещается на одном листе A4 без склейки.',
-      seamText: '7 мм (включён в выкройку)',
-      sheetsText: '2 листа A4 (без склейки)',
-      tiling: { cols: 1, rows: 1, label: 'Туловище целиком на 1 листе A4 + 1 лист деталей' },
-      timeText: '50–70 минут · машинка или вручную',
-      pdfUrl: 'assets/patterns/ovechka-S-18cm-A4.pdf',
-      pdfLabel: 'Скачать выкройку S · 18 см (PDF, 2 стр. A4)',
-      specialTipTitle: 'Удобно для первого опыта с букле:',
-      specialTipText: 'Выкройку размера S не нужно склеивать скотчем — просто распечатайте 2 листа в масштабе 100%, вырежьте и переносите на ткань. Для мелких деталей глаз лучше взять жёсткий корейский фетр 1,2 мм — он не осыпается и идеально держит круг.',
-      materials: [
-        { id: 'mat-body', name: 'Молочное букле («барашек» / шерпа) или плюш минки', amount: 'Отрез 45 × 25 см (2 детали туловища)' },
-        { id: 'mat-gray-felt', name: 'Серый фетр (1,2–1,5 мм) для мордочки, глаз и ушек', amount: '1 лист 20 × 15 см' },
-        { id: 'mat-bw-felt', name: 'Белый и чёрный фетр для глаз', amount: 'Обрезки по 10 × 8 см' },
-        { id: 'mat-bow', name: 'Розовая фактурная ткань (лён, муслин, хлопок) или фетр', amount: 'Отрез 16 × 10 см' },
-        { id: 'mat-fill', name: 'Наполнитель (холлофайбер / синтепух)', amount: '60–80 г' },
-        { id: 'mat-extra', name: 'Нитки в тон, белое мулине (в 3 сложения) для ушек, тёмно-серое для носика', amount: 'Игла № 80–90 для букле + булавки' },
-      ],
-      bowRect: '11,6 × 4,2 см + перемычка 4 × 2 см',
-    },
-    M: {
-      id: 'M',
-      heightCm: 34,
-      widthCm: 32.5,
-      title: 'Размер M — 34 см (классическая детская подушка, как на фото)',
-      subtitle: 'Именно в этом размере овечка получается такой же объёмной и пропорциональной, как на главном фото пина. Идеальна для детской кроватки и дивана.',
-      seamText: '10 мм (включён в выкройку)',
-      sheetsText: '6 листов A4 (туловище 2×2 + 2 листа деталей)',
-      tiling: { cols: 2, rows: 2, label: 'Склейка туловища 2×2 (A1–B2) + 2 листа деталей' },
-      timeText: '1,5 часа · машинка + ручная отделка',
-      pdfUrl: 'assets/patterns/ovechka-M-34cm-A4.pdf',
-      pdfLabel: 'Скачать выкройку M · 34 см (PDF, 6 стр. A4)',
-      specialTipTitle: 'Пропорции «как на фото из Pinterest»:',
-      specialTipText: 'Размер M лучше всего раскрывает фактуру кудрявого молочного букле: 9 «кудряшей» по краю держат пышную форму, а фетровые ушки с белой пунктирной строчкой и пудрово-розовый тканевый бантик смотрятся максимально выразительно.',
-      materials: [
-        { id: 'mat-body', name: 'Молочное букле («барашек» / тедди / шерпа)', amount: 'Отрез 40 × 75 см (или 45 × 50 см при ширине 150 см)' },
-        { id: 'mat-gray-felt', name: 'Серый фетр (1,5–2 мм) для мордочки, подложки глаз и 4 ушек', amount: '1 лист 30 × 30 см (с небольшим запасом)' },
-        { id: 'mat-bw-felt', name: 'Белый и чёрный фетр (1,2–1,5 мм) для глаз', amount: 'Белый 15 × 10 см · Чёрный 10 × 6 см' },
-        { id: 'mat-bow', name: 'Розовая ткань (варёный хлопок, лён, муслин) или фетр', amount: 'Отрез 25 × 15 см' },
-        { id: 'mat-fill', name: 'Наполнитель (холлофайбер / лебяжий пух)', amount: '260–320 г' },
-        { id: 'mat-extra', name: 'Нитки молочные, белая нить «ирис» / мулине для строчки ушек, тёмно-серая для носика', amount: 'Игла № 90 + ножницы для надсечек' },
-      ],
-      bowRect: '20,7 × 6,7 см + перемычка 7 × 3 см',
-    },
-    L: {
-      id: 'L',
-      heightCm: 46,
-      widthCm: 44.0,
-      title: 'Размер L — 46 см (большая интерьерная подушка)',
-      subtitle: 'Эффектная пушистая подушка-обнимашка на диван, кресло или в фотозону. Пышный объём и мягкость, на которой действительно удобно лежать.',
-      seamText: '10 мм (включён в выкройку)',
-      sheetsText: '9 листов A4 (туловище 3×2 + 3 листа деталей)',
-      tiling: { cols: 3, rows: 2, label: 'Склейка туловища 3×2 (A1–B3) + 3 листа деталей' },
-      timeText: '2 часа · машинка + ручная отделка',
-      pdfUrl: 'assets/patterns/ovechka-L-46cm-A4.pdf',
-      pdfLabel: 'Скачать выкройку L · 46 см (PDF, 9 стр. A4)',
-      specialTipTitle: 'Совет для большой подушки 46 см:',
-      specialTipText: 'Чтобы крупная мордочка и глаза не провисали на мягком букле, продублируйте изнанку передней детали под мордочкой тонким дублерином или пришейте серый фетр толщиной 2 мм. Для тканевого банта проложите внутри крыльев тонкий флизелин, чтобы он держал объём.',
-      materials: [
-        { id: 'mat-body', name: 'Молочное букле («барашек» / мебельное букле / шерпа)', amount: 'Отрез 55 × 105 см (или 55 см при ширине 150 см)' },
-        { id: 'mat-gray-felt', name: 'Серый фетр (2 мм) для мордочки, глаз и 4 деталей ушек', amount: '2 листа 30 × 30 см (или 35 × 45 см)' },
-        { id: 'mat-bw-felt', name: 'Белый и чёрный фетр (1,5–2 мм) для глаз', amount: 'Белый 20 × 12 см · Чёрный 12 × 8 см' },
-        { id: 'mat-bow', name: 'Розовая ткань (фактурный хлопок / лён) + тонкий флизелин', amount: 'Отрез 32 × 18 см' },
-        { id: 'mat-fill', name: 'Наполнитель (холлофайбер / синтепух в шариках)', amount: '550–650 г' },
-        { id: 'mat-extra', name: 'Нитки молочные, белая плотная нить («ирис») для ушек, тёмно-серая для носика', amount: 'Игла № 90–100 + портновские булавки' },
-      ],
-      bowRect: '27,5 × 8,5 см + перемычка 9 × 3,8 см',
-    },
+  // Геометрия и PDF-ссылки 4 размеров (единые для всех языков)
+  const SIZE_META = {
+    XS: { id: 'XS', heightCm: 8, widthCm: 7.6, tiling: { cols: 1, rows: 1 }, pdfUrl: 'assets/patterns/ovechka-XS-8cm-A4.pdf' },
+    S: { id: 'S', heightCm: 18, widthCm: 17.2, tiling: { cols: 1, rows: 1 }, pdfUrl: 'assets/patterns/ovechka-S-18cm-A4.pdf' },
+    M: { id: 'M', heightCm: 34, widthCm: 32.5, tiling: { cols: 2, rows: 2 }, pdfUrl: 'assets/patterns/ovechka-M-34cm-A4.pdf' },
+    L: { id: 'L', heightCm: 46, widthCm: 44.0, tiling: { cols: 3, rows: 2 }, pdfUrl: 'assets/patterns/ovechka-L-46cm-A4.pdf' },
   };
 
-  // Загрузка / сохранение состояния
+  // Загрузка сохранённого состояния
   function loadState() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
         return {
-          size: SIZES[parsed.size] ? parsed.size : 'M',
+          size: SIZE_META[parsed.size] ? parsed.size : 'M',
+          lang: SUPPORTED_LANGS.includes(parsed.lang) ? parsed.lang : null,
           materials: parsed.materials || {},
           steps: parsed.steps || {},
         };
       }
     } catch (_) {
-      // Игнорируем недоступный localStorage (например, приватный режим)
+      // Игнорируем ограничения localStorage
     }
-    return { size: 'M', materials: {}, steps: {} };
+    return { size: 'M', lang: null, materials: {}, steps: {} };
   }
 
-  function saveState(state) {
+  function saveState(nextState) {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(nextState));
     } catch (_) {
       // Тихо игнорируем ограничения хранилища
     }
   }
 
-  const state = loadState();
+  // Приоритет определения языка:
+  // 1) ?lang=en|de|es|ru  2) localStorage  3) navigator.language  4) 'en' по умолчанию
+  function detectInitialLang(savedLang) {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const urlLang = (params.get('lang') || '').toLowerCase().trim();
+      if (SUPPORTED_LANGS.includes(urlLang)) {
+        return urlLang;
+      }
+    } catch (_) {
+      // Игнорируем ошибки URLSearchParams
+    }
 
-  function fmt(num) {
-    return num.toFixed(1).replace('.', ',');
+    if (savedLang && SUPPORTED_LANGS.includes(savedLang)) {
+      return savedLang;
+    }
+
+    const navLang = ((navigator.language || navigator.userLanguage || '') + '').toLowerCase();
+    const shortCode = navLang.slice(0, 2);
+    if (SUPPORTED_LANGS.includes(shortCode)) {
+      return shortCode;
+    }
+
+    return 'en';
   }
 
-  // Точные размеры всех деталей выкройки для выбранного размера (совпадают с PDF 1:1)
+  const state = loadState();
+  let currentLang = detectInitialLang(state.lang);
+
+  function getT() {
+    const dict = window.SHEEP_I18N || {};
+    return dict[currentLang] || dict.ru;
+  }
+
+  function fmtNum(num) {
+    return currentLang === 'en' ? num.toFixed(1) : num.toFixed(1).replace('.', ',');
+  }
+
+  function fmtLen(cm) {
+    if (currentLang === 'en') {
+      const inches = cm / 2.54;
+      return `${cm.toFixed(1)} cm (${inches.toFixed(1)}")`;
+    }
+    const unit = currentLang === 'ru' ? 'см' : 'cm';
+    return `${fmtNum(cm)} ${unit}`;
+  }
+
+  function fmtPair(wCm, hCm) {
+    if (currentLang === 'en') {
+      return `${wCm.toFixed(1)} × ${hCm.toFixed(1)} cm (${(wCm / 2.54).toFixed(1)}" × ${(hCm / 2.54).toFixed(1)}")`;
+    }
+    const unit = currentLang === 'ru' ? 'см' : 'cm';
+    return `${fmtNum(wCm)} × ${fmtNum(hCm)} ${unit}`;
+  }
+
+  function setText(id, text) {
+    const el = document.getElementById(id);
+    if (el) el.textContent = text;
+  }
+
+  function setHtml(id, html) {
+    const el = document.getElementById(id);
+    if (el) el.innerHTML = html;
+  }
+
+  // Точные размеры всех деталей выкройки под выбранный размер и язык
   function computePieceMetrics(heightCm) {
+    const t = getT().patternsSection.pieces;
     const k = heightCm / 100.0;
+    const eyesNote = t.eyesNoteTpl
+      .replace('{out}', fmtLen(21.2 * k))
+      .replace('{w}', fmtLen(17.2 * k))
+      .replace('{p}', fmtLen(9.0 * k));
+
     return [
-      {
-        name: 'Туловище',
-        note: '2 дет. · молочное букле (или фетр для XS)',
-        size: `${fmt(heightCm)} × ${fmt(heightCm * 0.956)} см`,
-      },
-      {
-        name: 'Мордочка',
-        note: '1 дет. · серый фетр (без припусков)',
-        size: `${fmt(34.5 * k)} × ${fmt(40.0 * k)} см`,
-      },
-      {
-        name: 'Глаза (3 слоя)',
-        note: `Подложка Ø ${fmt(21.2 * k)} · Белок Ø ${fmt(17.2 * k)} · Зрачок Ø ${fmt(9.0 * k)} см`,
-        size: `Ø ${fmt(21.2 * k)} см`,
-      },
-      {
-        name: 'Ушки',
-        note: '4 дет. (2 пары) · серый фетр + белая строчка',
-        size: `${fmt(28.0 * k)} × ${fmt(15.2 * k)} см`,
-      },
-      {
-        name: 'Бантик',
-        note: 'Розовый фетр (по шаблону) или ткань',
-        size: `${fmt(27.0 * k)} × ${fmt(13.5 * k)} см`,
-      },
+      { name: t.bodyName, note: t.bodyNote, size: fmtPair(heightCm, heightCm * 0.956) },
+      { name: t.muzzleName, note: t.muzzleNote, size: fmtPair(34.5 * k, 40.0 * k) },
+      { name: t.eyesName, note: eyesNote, size: `Ø ${fmtLen(21.2 * k)}` },
+      { name: t.earsName, note: t.earsNote, size: fmtPair(28.0 * k, 15.2 * k) },
+      { name: t.bowName, note: t.bowNote, size: fmtPair(27.0 * k, 13.5 * k) },
     ];
   }
 
-  // Отрисовка визуального сравнения 4 размеров в масштабе
+  // Отрисовка визуального сравнения 4 размеров в реальном масштабе
   function renderScaleStage(activeId) {
     const svg = document.getElementById('scale-compare-svg');
     if (!svg) return;
 
+    const tSizes = getT().sizesData;
     const order = ['XS', 'S', 'M', 'L'];
     const maxH = 46;
-    const baseY = 166;
-    const maxPx = 128;
-    const centersX = { XS: 42, S: 112, M: 210, L: 342 };
+    const baseY = 162;
+    const maxPx = 124;
+    const centersX = { XS: 46, S: 118, M: 214, L: 344 };
 
     let content = `
-      <line x1="12" y1="${baseY}" x2="412" y2="${baseY}" stroke="#DDD2C6" stroke-width="1.4" stroke-dasharray="4 3"/>
+      <line x1="12" y1="${baseY}" x2="414" y2="${baseY}" stroke="#DDD2C6" stroke-width="1.4" stroke-dasharray="4 3"/>
     `;
 
     order.forEach((id) => {
-      const cfg = SIZES[id];
+      const meta = SIZE_META[id];
+      const lbl = tSizes[id].scaleLabel;
       const isAct = id === activeId;
-      const pxH = (cfg.heightCm / maxH) * maxPx;
+      const pxH = (meta.heightCm / maxH) * maxPx;
       const scale = pxH / 100;
       const cx = centersX[id];
       const tx = cx - 54 * scale;
@@ -212,12 +170,12 @@
       const strokeW = isAct ? 2.1 / scale : 1.3 / scale;
 
       content += `
-        <g class="scale-silhouette" data-select-size="${id}" role="button" tabindex="0" aria-label="Выбрать размер ${id} (${cfg.heightCm} см)">
+        <g class="scale-silhouette" data-select-size="${id}" role="button" tabindex="0" aria-label="${id} ${lbl}">
           <g transform="translate(${tx.toFixed(2)}, ${ty.toFixed(2)}) scale(${scale.toFixed(4)})">
             <path d="${PATHS.bodyStitch}" fill="${fill}" stroke="${stroke}" stroke-width="${strokeW.toFixed(2)}"/>
           </g>
           <text x="${cx}" y="${baseY + 18}" text-anchor="middle" font-size="12.5" font-weight="800" fill="${isAct ? '#AE4F67' : '#625650'}">${id}</text>
-          <text x="${cx}" y="${baseY + 33}" text-anchor="middle" font-size="11.5" font-weight="700" fill="${isAct ? '#2B2421' : '#8C7E76'}">${cfg.heightCm} см</text>
+          <text x="${cx}" y="${baseY + 34}" text-anchor="middle" font-size="${currentLang === 'en' ? '9.8' : '11.2'}" font-weight="700" fill="${isAct ? '#2B2421' : '#8C7E76'}">${lbl}</text>
         </g>
       `;
     });
@@ -234,15 +192,15 @@
     });
   }
 
-  // Отрисовка интерактивного листа-превью векторной выкройки
-  function renderPatternPreview(cfg) {
+  // Отрисовка интерактивного SVG-превью выкройки
+  function renderPatternPreview(meta, sizeData) {
     const svg = document.getElementById('pattern-preview-svg');
     if (!svg) return;
 
-    const k = cfg.heightCm / 100.0;
-    const { cols, rows } = cfg.tiling;
+    const svgT = getT().patternsSection.svg;
+    const k = meta.heightCm / 100.0;
+    const { cols, rows } = meta.tiling;
 
-    // Сетка склейки поверх туловища (для M 2×2 и L 3×2)
     let tileOverlay = '';
     if (cols * rows > 1) {
       const boxX = 16;
@@ -262,19 +220,23 @@
         for (let c = 0; c < cols; c++) {
           const code = String.fromCharCode(65 + r) + (c + 1);
           const tx = boxX + (boxW / cols) * c + 5;
-          const ty = r === 0
-            ? boxY + 11
-            : boxY + boxH - 4;
+          const ty = r === 0 ? boxY + 11 : boxY + boxH - 4;
           tileOverlay += `<text x="${tx}" y="${ty}" font-size="8.5" font-weight="800" fill="#C9687F" opacity="0.85">${code}</text>`;
         }
       }
     }
 
-    // Петелька для XS (8 см)
-    const loopOverlay = cfg.id === 'XS'
+    const loopOverlay = meta.id === 'XS'
       ? `<ellipse cx="90" cy="14" rx="5.5" ry="9" fill="none" stroke="#C9687F" stroke-width="1.2" stroke-dasharray="2.5 2"/>
-         <text x="100" y="13" font-size="8" font-weight="700" fill="#AE4F67">петелька (на ёлку)</text>`
+         <text x="100" y="13" font-size="8" font-weight="700" fill="#AE4F67">${svgT.loop}</text>`
       : '';
+
+    const unit = currentLang === 'ru' ? 'см' : 'cm';
+    const shortBodyDims = `${fmtNum(meta.heightCm)} × ${fmtNum(meta.widthCm)} ${unit}`;
+    const shortEyeD = `${fmtNum(21.2 * k)} ${unit}`;
+    const shortMuzzle = `${fmtNum(34.5 * k)} × ${fmtNum(40.0 * k)} ${unit}`;
+    const shortEar = `${fmtNum(28.0 * k)} × ${fmtNum(15.2 * k)} ${unit}`;
+    const shortBow = `${fmtNum(27.0 * k)} × ${fmtNum(13.5 * k)} ${unit}`;
 
     svg.innerHTML = `
       <defs>
@@ -292,11 +254,11 @@
       </g>
       ${loopOverlay}
       ${tileOverlay}
-      <text x="90" y="88" text-anchor="middle" font-size="11" font-weight="800" fill="#2B2421">ТУЛОВИЩЕ</text>
-      <text x="90" y="101" text-anchor="middle" font-size="9" font-weight="700" fill="#625650">2 дет. · ${fmt(cfg.heightCm)} × ${fmt(cfg.widthCm)} см</text>
-      <text x="90" y="113" text-anchor="middle" font-size="8" fill="#AE4F67">${cfg.id === 'XS' ? 'Фетр: пунктир · Плюш: +4 мм' : 'Припуск ' + cfg.seamText.split(' ')[0] + ' мм включён'}</text>
+      <text x="90" y="86" text-anchor="middle" font-size="11" font-weight="800" fill="#2B2421">${svgT.body}</text>
+      <text x="90" y="99" text-anchor="middle" font-size="8.8" font-weight="700" fill="#625650">${svgT.bodySubPrefix} · ${shortBodyDims}</text>
+      <text x="90" y="111" text-anchor="middle" font-size="7.6" fill="#AE4F67">${sizeData.svgSeamHint}</text>
 
-      <!-- Глаза справа вверху -->
+      <!-- Глаза -->
       <g transform="translate(262, 42)">
         <circle cx="-17" cy="0" r="19" fill="#EAE7E2" stroke="#2B2421" stroke-width="1.2"/>
         <circle cx="17" cy="0" r="19" fill="#EAE7E2" stroke="#2B2421" stroke-width="1.2"/>
@@ -308,49 +270,48 @@
         <circle cx="14" cy="1" r="7.5" fill="#2B2421"/>
         <circle cx="-16.5" cy="-1.5" r="2.2" fill="#FFFFFF"/>
         <circle cx="11.5" cy="-1.5" r="2.2" fill="#FFFFFF"/>
-        <text x="0" y="29" text-anchor="middle" font-size="9" font-weight="800" fill="#2B2421">ГЛАЗА (Ø ${fmt(21.2 * k)} см)</text>
+        <text x="0" y="29" text-anchor="middle" font-size="8.8" font-weight="800" fill="#2B2421">${svgT.eyes} (Ø ${shortEyeD})</text>
       </g>
 
-      <!-- Мордочка справа по центру -->
+      <!-- Мордочка -->
       <g transform="translate(202, 82) scale(1.25)">
         <path d="${PATHS.muzzle}" fill="#EAE7E2" stroke="#2B2421" stroke-width="1.05"/>
         <line x1="20" y1="43.5" x2="20" y2="33" stroke="#2B2421" stroke-width="1"/>
         <line x1="20" y1="33" x2="14.5" y2="28.5" stroke="#2B2421" stroke-width="1"/>
         <line x1="20" y1="33" x2="25.5" y2="28.5" stroke="#2B2421" stroke-width="1"/>
       </g>
-      <text x="227" y="149" text-anchor="middle" font-size="8.8" font-weight="800" fill="#2B2421">МОРДОЧКА</text>
-      <text x="227" y="160" text-anchor="middle" font-size="8" fill="#625650">${fmt(34.5 * k)} × ${fmt(40.0 * k)} см</text>
+      <text x="227" y="149" text-anchor="middle" font-size="8.8" font-weight="800" fill="#2B2421">${svgT.muzzle}</text>
+      <text x="227" y="160" text-anchor="middle" font-size="8" fill="#625650">${shortMuzzle}</text>
 
-      <!-- Ушко справа -->
+      <!-- Ушко -->
       <g transform="translate(284, 96) scale(2.2)">
         <path d="${PATHS.ear}" fill="#EAE7E2" stroke="#2B2421" stroke-width="0.6"/>
         <path d="${PATHS.ear}" transform="translate(2.4, 2.0) scale(0.84, 0.80)" fill="none" stroke="#FFFFFF" stroke-width="0.6" stroke-dasharray="1.8 1.4"/>
       </g>
-      <text x="319" y="142" text-anchor="middle" font-size="8.8" font-weight="800" fill="#2B2421">УШКИ (4 дет.)</text>
-      <text x="319" y="153" text-anchor="middle" font-size="8" fill="#625650">${fmt(28.0 * k)} × ${fmt(15.2 * k)} см</text>
+      <text x="319" y="142" text-anchor="middle" font-size="8.8" font-weight="800" fill="#2B2421">${svgT.ears}</text>
+      <text x="319" y="153" text-anchor="middle" font-size="8" fill="#625650">${shortEar}</text>
 
-      <!-- Бантик внизу справа -->
+      <!-- Бантик -->
       <g transform="translate(288, 160) scale(1.75)">
         <path d="${PATHS.bowTails}" fill="#FBEBED" stroke="#2B2421" stroke-width="0.65"/>
         <path d="${PATHS.bowWings}" fill="#FBEBED" stroke="#2B2421" stroke-width="0.65"/>
         <rect x="14" y="5.8" width="4" height="8.4" fill="#FBEBED" stroke="#2B2421" stroke-width="0.65"/>
       </g>
-      <text x="218" y="185" text-anchor="middle" font-size="8.8" font-weight="800" fill="#2B2421">БАНТИК</text>
-      <text x="218" y="196" text-anchor="middle" font-size="8" fill="#625650">${fmt(27.0 * k)} × ${fmt(13.5 * k)} см</text>
+      <text x="218" y="185" text-anchor="middle" font-size="8.8" font-weight="800" fill="#2B2421">${svgT.bow}</text>
+      <text x="218" y="196" text-anchor="middle" font-size="8" fill="#625650">${shortBow}</text>
 
-      <!-- Подпись снизу -->
-      <text x="14" y="198" font-size="8.2" font-weight="700" fill="#8C7E76">Масштаб PDF: 100% (A4) · Контрольный квадрат 5×5 см внутри</text>
+      <text x="14" y="199" font-size="7.8" font-weight="700" fill="#8C7E76">${svgT.footerNote}</text>
     `;
   }
 
-  // Отрисовка списка материалов под выбранный размер
-  function renderMaterials(cfg) {
+  // Чек-лист материалов под выбранный размер и язык
+  function renderMaterials(meta, sizeData) {
+    const tMat = getT().materialsSection;
     const list = document.getElementById('materials-list');
-    const badge = document.getElementById('materials-size-badge');
-    if (badge) badge.textContent = `Размер ${cfg.id} (${cfg.heightCm} см)`;
+    setText('materials-size-badge', `${tMat.sizeBadgePrefix} ${meta.id} (${sizeData.scaleLabel})`);
     if (!list) return;
 
-    list.innerHTML = cfg.materials
+    list.innerHTML = sizeData.materials
       .map((item) => {
         const checked = Boolean(state.materials[item.id]);
         return `
@@ -377,61 +338,282 @@
     });
   }
 
-  // Обновление всей панели размера
-  function setActiveSize(sizeId) {
-    const cfg = SIZES[sizeId] || SIZES.M;
-    state.size = cfg.id;
-    saveState(state);
+  // Рендер блока «Идеи тканей и глазок по размерам» (таблица на ПК / карточки на телефоне)
+  function renderIdeasSection() {
+    const ideas = getT().ideasSection;
+    setText('ideas-kicker', ideas.kicker);
+    setText('ideas-title', ideas.title);
+    setText('ideas-desc', ideas.desc);
+    setText('ideas-col-size', ideas.colSize);
+    setText('ideas-col-fabrics', ideas.colFabrics);
+    setText('ideas-col-eyes', ideas.colEyes);
+    setText('master-tip-title', ideas.masterTipTitle);
+    setHtml('master-tip-text', ideas.masterTipHtml);
 
-    // Кнопки-карточки размеров
-    document.querySelectorAll('.size-card[data-size]').forEach((btn) => {
-      const isAct = btn.dataset.size === cfg.id;
+    const tbody = document.getElementById('ideas-table-body');
+    if (!tbody) return;
+
+    tbody.innerHTML = ideas.rows
+      .map(
+        (row) => `
+        <tr>
+          <td class="ideas-size-cell">
+            <span class="ideas-size-pill">${row.size}</span>
+            <span class="ideas-size-purpose">${row.purpose}</span>
+          </td>
+          <td data-label="${ideas.colFabrics}">${row.fabrics}</td>
+          <td data-label="${ideas.colEyes}">${row.eyes}</td>
+        </tr>
+      `
+      )
+      .join('');
+  }
+
+  // Рендер 7 шагов мастер-класса с сохранением состояния галочек
+  function renderStepsSection() {
+    const st = getT().stepsSection;
+    setText('steps-kicker', st.kicker);
+    setText('steps-title', st.title);
+    setText('steps-desc', st.desc);
+    setText('steps-progress-label', st.progressLabel);
+    setText('print-guide-btn', st.printBtn);
+    setText('reset-progress-btn', st.resetBtn);
+
+    const list = document.getElementById('steps-list');
+    if (!list) return;
+
+    list.innerHTML = st.steps
+      .map((step, idx) => {
+        const stepId = `step-${idx + 1}`;
+        const done = Boolean(state.steps[stepId]);
+        return `
+          <article class="step-card${done ? ' is-done' : ''}" data-step-id="${stepId}">
+            <div class="step-header">
+              <div class="step-title-wrap">
+                <span class="step-num">${idx + 1}</span>
+                <h3 class="step-title">${step.title}</h3>
+              </div>
+              <button type="button" class="step-check-btn" aria-pressed="${done}">${done ? st.stepDone : st.markStep}</button>
+            </div>
+            <div class="step-body">${step.bodyHtml}</div>
+          </article>
+        `;
+      })
+      .join('');
+
+    list.querySelectorAll('.step-card[data-step-id]').forEach((card) => {
+      const id = card.dataset.stepId;
+      const btn = card.querySelector('.step-check-btn');
+      if (!btn) return;
+      btn.addEventListener('click', () => {
+        const curT = getT().stepsSection;
+        const next = !Boolean(state.steps[id]);
+        state.steps[id] = next;
+        card.classList.toggle('is-done', next);
+        btn.setAttribute('aria-pressed', String(next));
+        btn.textContent = next ? curT.stepDone : curT.markStep;
+        saveState(state);
+        updateProgressUI();
+      });
+    });
+
+    updateProgressUI();
+  }
+
+  // Рендер советов по букле и FAQ
+  function renderFaqSection() {
+    const fq = getT().faqSection;
+    setText('faq-kicker', fq.kicker);
+    setText('faq-title', fq.title);
+
+    const tipsGrid = document.getElementById('tips-grid');
+    if (tipsGrid) {
+      tipsGrid.innerHTML = fq.tips
+        .map(
+          (tip) => `
+          <article class="tip-card">
+            <h3>${tip.title}</h3>
+            <p>${tip.text}</p>
+          </article>
+        `
+        )
+        .join('');
+    }
+
+    const faqList = document.getElementById('faq-list');
+    if (faqList) {
+      faqList.innerHTML = fq.faqs
+        .map(
+          (item, i) => `
+          <details class="faq-item"${i === 0 ? ' open' : ''}>
+            <summary>${item.q}</summary>
+            <div class="faq-answer">${item.a}</div>
+          </details>
+        `
+        )
+        .join('');
+    }
+  }
+
+  // Применение всего выбранного языка к странице
+  function applyLanguage(lang, persistChoice) {
+    const normalized = SUPPORTED_LANGS.includes(lang) ? lang : 'en';
+    currentLang = normalized;
+
+    if (persistChoice) {
+      state.lang = normalized;
+      saveState(state);
+      try {
+        if (window.location.protocol.startsWith('http')) {
+          const url = new URL(window.location.href);
+          url.searchParams.set('lang', normalized);
+          window.history.replaceState({}, '', url.toString());
+        }
+      } catch (_) {
+        // Игнорируем ограничения History API
+      }
+    }
+
+    const t = getT();
+    document.documentElement.lang = t.htmlLang;
+    document.title = t.pageTitle;
+    const metaDesc = document.querySelector('meta[name="description"]');
+    if (metaDesc) metaDesc.setAttribute('content', t.metaDescription);
+
+    // Активная кнопка переключателя языка
+    document.querySelectorAll('.lang-btn[data-lang]').forEach((btn) => {
+      const isAct = btn.dataset.lang === normalized;
       btn.classList.toggle('is-active', isAct);
       btn.setAttribute('aria-pressed', String(isAct));
     });
 
-    // Подсветка в библиотеке PDF
-    document.querySelectorAll('.pdf-tile[data-pdf-size]').forEach((tile) => {
-      tile.classList.toggle('is-current', tile.dataset.pdfSize === cfg.id);
+    // Шапка
+    setText('brand-name', t.brandName);
+    setText('brand-sub', t.brandSub);
+    setText('nav-sizes', t.nav.sizes);
+    setText('nav-patterns', t.nav.patterns);
+    setText('nav-materials', t.nav.materials);
+    setText('nav-ideas', t.nav.ideas);
+    setText('nav-steps', t.nav.steps);
+    setText('nav-faq', t.nav.faq);
+    setText('header-progress-label', t.progressHeaderLabel);
+
+    // Hero
+    setText('hero-breadcrumbs', t.hero.breadcrumbs);
+    setText('hero-title', t.hero.title);
+    setHtml('hero-lead', t.hero.leadHtml);
+    t.hero.specs.forEach((sp, i) => {
+      setText(`hero-spec-label-${i}`, sp.label);
+      setText(`hero-spec-val-${i}`, sp.value);
+    });
+    setText('hero-cta-primary', t.hero.ctaPrimary);
+    setText('hero-cta-secondary', t.hero.ctaSecondary);
+    setText('hero-caption', t.hero.caption);
+    setText('hero-badge', t.hero.badge);
+
+    // Секция 4 размеров
+    setText('sizes-kicker', t.sizesSection.kicker);
+    setText('sizes-title', t.sizesSection.title);
+    setText('sizes-desc', t.sizesSection.desc);
+    setText('kpi-label-dims', t.sizesSection.kpiLabels.dims);
+    setText('kpi-label-seam', t.sizesSection.kpiLabels.seam);
+    setText('kpi-label-sheets', t.sizesSection.kpiLabels.sheets);
+    setText('kpi-label-time', t.sizesSection.kpiLabels.time);
+    setText('detail-materials-btn', t.sizesSection.ctaMaterials);
+    setText('scale-stage-title', t.sizesSection.scaleTitle);
+
+    ['XS', 'S', 'M', 'L'].forEach((id) => {
+      const c = t.sizeCards[id];
+      setText(`card-cm-${id}`, c.cmLabel);
+      setText(`card-role-${id}`, c.role);
+      setText(`card-meta-${id}`, c.meta);
+      setText(`card-tag-${id}`, c.tag);
+
+      const p = t.patternsSection.pdfCards[id];
+      setText(`pdf-title-${id}`, p.title);
+      setText(`pdf-info-${id}`, p.info);
+      setText(`pdf-btn-${id}`, p.btn);
     });
 
-    // Детали выбранного размера
-    const setText = (id, text) => {
-      const el = document.getElementById(id);
-      if (el) el.textContent = text;
-    };
+    // Секция выкроек A4
+    setText('patterns-kicker', t.patternsSection.kicker);
+    setText('patterns-title', t.patternsSection.title);
+    setHtml('patterns-desc', t.patternsSection.descHtml);
+    setText('pattern-pdf-btn', t.patternsSection.downloadSelectedBtn);
 
-    setText('detail-title', cfg.title);
-    setText('detail-subtitle', cfg.subtitle);
-    setText('kpi-dims', `${cfg.heightCm} × ${fmt(cfg.widthCm)} см`);
-    setText('kpi-seam', cfg.seamText);
-    setText('kpi-sheets', cfg.sheetsText);
-    setText('kpi-time', cfg.timeText);
-    setText('detail-tip-title', cfg.specialTipTitle);
-    setText('detail-tip-text', cfg.specialTipText);
-    setText('pattern-board-title', `Выкройка размера ${cfg.id} (${cfg.heightCm} × ${fmt(cfg.widthCm)} см)`);
-    setText('pattern-board-sub', cfg.tiling.label);
+    // Секция материалов
+    setText('materials-kicker', t.materialsSection.kicker);
+    setText('materials-title', t.materialsSection.title);
+    setText('materials-desc', t.materialsSection.desc);
+    setText('checklist-title', t.materialsSection.checklistTitle);
+    setText('flatlay-caption-text', t.materialsSection.flatlayCaption);
+    t.materialsSection.swatches.forEach((label, i) => {
+      setText(`swatch-label-${i}`, label);
+    });
+
+    // Подвал
+    setText('footer-brand', t.brandName);
+    setText('footer-tagline', t.footer.tagline);
+    setText('footer-top-link', t.footer.backToTop);
+
+    // Динамические секции
+    renderIdeasSection();
+    renderStepsSection();
+    renderFaqSection();
+    setActiveSize(state.size);
+  }
+
+  // Обновление панели активного размера
+  function setActiveSize(sizeId) {
+    const meta = SIZE_META[sizeId] || SIZE_META.M;
+    const t = getT();
+    const sizeData = t.sizesData[meta.id];
+
+    state.size = meta.id;
+    saveState(state);
+
+    document.querySelectorAll('.size-card[data-size]').forEach((btn) => {
+      const isAct = btn.dataset.size === meta.id;
+      btn.classList.toggle('is-active', isAct);
+      btn.setAttribute('aria-pressed', String(isAct));
+    });
+
+    document.querySelectorAll('.pdf-tile[data-pdf-size]').forEach((tile) => {
+      tile.classList.toggle('is-current', tile.dataset.pdfSize === meta.id);
+    });
+
+    setText('detail-title', sizeData.title);
+    setText('detail-subtitle', sizeData.subtitle);
+    setText('kpi-dims', sizeData.dimsDisplay);
+    setText('kpi-seam', sizeData.seamText);
+    setText('kpi-sheets', sizeData.sheetsText);
+    setText('kpi-time', sizeData.timeText);
+    setText('detail-tip-title', sizeData.specialTipTitle);
+    setText('detail-tip-text', sizeData.specialTipText);
+    setText('pattern-board-title', `${t.patternsSection.boardTitlePrefix} ${meta.id} (${sizeData.dimsDisplay})`);
+    setText('pattern-board-sub', sizeData.tilingLabel);
 
     const downloadBtn = document.getElementById('detail-pdf-btn');
     if (downloadBtn) {
-      downloadBtn.href = cfg.pdfUrl;
-      downloadBtn.setAttribute('download', cfg.pdfUrl.split('/').pop());
-      downloadBtn.textContent = cfg.pdfLabel;
+      downloadBtn.href = meta.pdfUrl;
+      downloadBtn.setAttribute('download', meta.pdfUrl.split('/').pop());
+      downloadBtn.textContent = sizeData.pdfLabel;
     }
 
     const patternBtn = document.getElementById('pattern-pdf-btn');
     if (patternBtn) {
-      patternBtn.href = cfg.pdfUrl;
-      patternBtn.setAttribute('download', cfg.pdfUrl.split('/').pop());
+      patternBtn.href = meta.pdfUrl;
+      patternBtn.setAttribute('download', meta.pdfUrl.split('/').pop());
     }
 
-    // Размеры деталей в см
     const dimsList = document.getElementById('piece-dims-list');
     if (dimsList) {
-      const pieces = computePieceMetrics(cfg.heightCm);
-      dimsList.innerHTML = pieces
-        .map(
-          (p) => `
+      const pieces = computePieceMetrics(meta.heightCm);
+      const pT = t.patternsSection.pieces;
+      dimsList.innerHTML =
+        pieces
+          .map(
+            (p) => `
           <div class="piece-dim-row">
             <div>
               <div class="piece-dim-name">${p.name}</div>
@@ -440,49 +622,23 @@
             <div class="piece-dim-size">${p.size}</div>
           </div>
         `
-        )
-        .join('') +
+          )
+          .join('') +
         `
           <div class="piece-dim-row">
             <div>
-              <div class="piece-dim-name">Бантик из ткани (прямоугольник)</div>
-              <div class="piece-dim-note">С припусками, если шьёте объёмный тканевый бант</div>
+              <div class="piece-dim-name">${pT.bowRectName}</div>
+              <div class="piece-dim-note">${pT.bowRectNote}</div>
             </div>
-            <div class="piece-dim-size">${cfg.bowRect}</div>
+            <div class="piece-dim-size">${sizeData.bowRect}</div>
           </div>
         `;
     }
 
-    renderScaleStage(cfg.id);
-    renderPatternPreview(cfg);
-    renderMaterials(cfg);
+    renderScaleStage(meta.id);
+    renderPatternPreview(meta, sizeData);
+    renderMaterials(meta, sizeData);
     updateProgressUI();
-  }
-
-  // Прогресс шагов пошива и материалов
-  function initSteps() {
-    const cards = document.querySelectorAll('.step-card[data-step-id]');
-    cards.forEach((card) => {
-      const id = card.dataset.stepId;
-      const btn = card.querySelector('.step-check-btn');
-      const apply = (done) => {
-        card.classList.toggle('is-done', done);
-        if (btn) {
-          btn.setAttribute('aria-pressed', String(done));
-          btn.textContent = done ? '✓ Готово' : 'Отметить шаг';
-        }
-      };
-      apply(Boolean(state.steps[id]));
-      if (btn) {
-        btn.addEventListener('click', () => {
-          const next = !Boolean(state.steps[id]);
-          state.steps[id] = next;
-          apply(next);
-          saveState(state);
-          updateProgressUI();
-        });
-      }
-    });
   }
 
   function updateProgressUI() {
@@ -495,18 +651,25 @@
 
     const pct = totalSteps ? Math.round((doneSteps / totalSteps) * 100) : 0;
 
-    const headerText = document.getElementById('header-progress-text');
+    setText('header-progress-text', `${pct}%`);
     const headerPill = document.getElementById('header-progress');
-    if (headerText) headerText.textContent = `${pct}%`;
     if (headerPill) headerPill.classList.toggle('is-done', pct === 100);
 
     const barFill = document.getElementById('steps-progress-fill');
-    const barCount = document.getElementById('steps-progress-count');
     if (barFill) barFill.style.width = `${pct}%`;
-    if (barCount) barCount.textContent = `${doneSteps} из ${totalSteps} шагов (${pct}%)`;
+
+    const tpl = getT().stepsSection.progressTpl;
+    setText(
+      'steps-progress-count',
+      tpl.replace('{done}', doneSteps).replace('{total}', totalSteps).replace('{pct}', pct)
+    );
   }
 
   function initControls() {
+    document.querySelectorAll('.lang-btn[data-lang]').forEach((btn) => {
+      btn.addEventListener('click', () => applyLanguage(btn.dataset.lang, true));
+    });
+
     document.querySelectorAll('.size-card[data-size]').forEach((btn) => {
       btn.addEventListener('click', () => setActiveSize(btn.dataset.size));
     });
@@ -517,16 +680,8 @@
         state.materials = {};
         state.steps = {};
         saveState(state);
-        document.querySelectorAll('.step-card[data-step-id]').forEach((card) => {
-          card.classList.remove('is-done');
-          const b = card.querySelector('.step-check-btn');
-          if (b) {
-            b.setAttribute('aria-pressed', 'false');
-            b.textContent = 'Отметить шаг';
-          }
-        });
-        renderMaterials(SIZES[state.size]);
-        updateProgressUI();
+        renderStepsSection();
+        setActiveSize(state.size);
       });
     }
 
@@ -535,13 +690,11 @@
       printBtn.addEventListener('click', () => window.print());
     }
 
-    const verEl = document.getElementById('app-version');
-    if (verEl) verEl.textContent = `v${APP_VERSION}`;
+    setText('app-version', `v${APP_VERSION}`);
   }
 
   document.addEventListener('DOMContentLoaded', () => {
     initControls();
-    initSteps();
-    setActiveSize(state.size);
+    applyLanguage(currentLang, false);
   });
 })();
