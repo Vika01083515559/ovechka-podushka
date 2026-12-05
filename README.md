@@ -1,12 +1,12 @@
-# Овечка из букле и фетра — страница мастер-класса и выкройки A4 (`v1.1.2`)
+# Овечка из букле и фетра — страница мастер-класса и выкройки A4 (`v1.1.3`)
 
-**Онлайн-страница (GitHub Pages):** https://alena-csv.github.io/ovechka-podushka/
+**Онлайн-страница (GitHub Pages):** https://vika01083515559.github.io/ovechka-podushka/
 
 Ссылки для пинов Pinterest на нужном языке (автоматически открывают выбранный язык):
-- Русский (RU): `https://alena-csv.github.io/ovechka-podushka/?lang=ru`
-- English (EN, с дюймами и заметкой про US Letter): `https://alena-csv.github.io/ovechka-podushka/?lang=en`
-- Deutsch (DE): `https://alena-csv.github.io/ovechka-podushka/?lang=de`
-- Español (ES): `https://alena-csv.github.io/ovechka-podushka/?lang=es`
+- Русский (RU): `https://vika01083515559.github.io/ovechka-podushka/?lang=ru`
+- English (EN, с дюймами и заметкой про US Letter): `https://vika01083515559.github.io/ovechka-podushka/?lang=en`
+- Deutsch (DE): `https://vika01083515559.github.io/ovechka-podushka/?lang=de`
+- Español (ES): `https://vika01083515559.github.io/ovechka-podushka/?lang=es`
 
 Автономная адаптивная мультиязычная страница мастер-класса с пошаговым описанием пошива, идеями тканей/глазок по размерам и готовыми векторными **PDF-выкройками A4 в масштабе 100%** сразу в **4 размерах**:
 - **XS (8 см / 3.1")** — игольница, ёлочная игрушка или брелок (1 лист A4, без склейки; ткань +5 мм, фетр 0 мм);
@@ -18,7 +18,7 @@
 - `index.html` — основная страница статьи (SEO, Open Graph / Pinterest Rich Pins, заготовки галереи отшивов и блока «Другие мастер-классы» в подвале);
 - `styles.css` — адаптивный дизайн (таблица идей тканей на ПК / карточки на смартфоне, переключатель языков в шапке и чистая печать);
 - `i18n.js` — полные переводы интерфейса, материалов, шагов, таблицы тканей/глазок и FAQ на 4 языка (RU / EN / DE / ES);
-- `app.js` — определение языка (`?lang=` → `localStorage` → `navigator.language` → `en`), переключатель 4 размеров, визуальное сравнение масштаба, SVG-превью деталей и сохранение прогресса (`APP_VERSION = '1.1.2'`);
+- `app.js` — определение языка (`?lang=` → `localStorage` → `navigator.language` → `en`), переключатель 4 размеров, визуальное сравнение масштаба, SVG-превью деталей и сохранение прогресса (`APP_VERSION = '1.1.3'`);
 - `assets/sheep-hero.jpg`, `assets/sheep-flatlay.jpg`, `assets/sheep-pin.jpg` — фото готовой овечки, раскладки и исходного пина;
 - `assets/patterns/ovechka-{XS-8cm,S-18cm,M-34cm,L-46cm}-A4.pdf` — 4 векторных PDF-выкройки A4 (масштаб 1:1);
 - `pins/sheep-ornament-pin-en-v2.png`, `pins/sheep-ornament-pin-ru.png` — готовые вертикальные пины для Pinterest (1000×1500 px, 2:3, Playfair Display + Nunito, EN и RU);
